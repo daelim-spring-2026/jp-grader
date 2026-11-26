@@ -37,3 +37,24 @@
 ```
 mvn -B -Dtest='org/example/grader/**/*Test.java' -DfailIfNoSpecifiedTests=false test
 ```
+
+## CH10 부트 채점 (`boot/`)
+
+CH10 실전예제(스프링 부트 + Spring Data JPA 변환)는 **별도 저장소 `jp-boot-학번`** (템플릿 `jp-boot-template`)에서 채점한다.
+
+- 기존 `jp-학번` 워크플로는 `.grader/week*/` 만 복사하므로 `boot/` 아래 테스트는 들어가지 않는다 (Hibernate 5 · javax · JDK 17 그대로)
+- `jp-boot-template` 워크플로는 `.grader/boot/week*/` 만 복사한다 (Hibernate 7 · jakarta · JDK 21)
+- 패키지는 `org.example.grader.week10` → 학생 `ShopApplication`(`org.example`) 아래라 `@SpringBootTest` 가 찾는다. 요약은 기존 `scripts/summarize.py` 그대로 (CH10 으로 표시)
+- 학생 클래스를 import 하지 않는다 : 엔티티는 JPA 메타모델에서 이름으로, 필드는 타입으로 찾는다
+
+| 문항 | 내용 |
+|---|---|
+| 1 | 엔티티 9개 등록 (Member · Order · OrderItem · Item · Album · Book · Movie · Delivery · Category) |
+| 2 | Member · Order · Item 의 JpaRepository |
+| 3 | 모든 @ManyToOne · @OneToOne 이 LAZY |
+| 4 | Order 만 persist → OrderItem · Delivery 1건씩 저장 (cascade) |
+| 5 | MemberRepository.findByName(String) 동작 |
+
+검증(2026-11-26, 부트 4.2.0) : 정답 5/5 · 빈 템플릿 0/5 · EAGER·cascade 없음·Repository/쿼리 메서드 누락 1/5 · 배송만 cascade 시 4번 실패("주문상품 0건 · 배송 1건")
+
+집계 : `python3 tools/현황보기.py daelim-spring-2026 jp-boot --deadline 2026-12-06`
